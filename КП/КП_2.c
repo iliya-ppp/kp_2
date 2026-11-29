@@ -1,121 +1,173 @@
-#define _CRT_SECURE_NO_WARNINGS
-#include<locale.h>
+п»ї#define _CRT_SECURE_NO_WARNINGS
+#include <locale.h>
 #include <stdio.h>
 #include <math.h>
 
 #define N 60
 
 /**
- * @brief Вычисляет преобразованное показание Q(X) для мониторинга 
+ * @brief РЎС‡РёС‚С‹РІР°РµС‚ Рё РїСЂРѕРІРµСЂСЏРµС‚ РєРѕСЂСЂРµРєС‚РЅРѕСЃС‚СЊ РІРІРѕРґР° РІРµС‰РµСЃС‚РІРµРЅРЅРѕРіРѕ С‡РёСЃР»Р°
  *
- * @param x Давление сырья (должно быть в диапазоне от 1.0 до 12.0 бар)
- * @param base_q0 Базовое значение Q0 (44.39)
- * @param result_q Указатель на переменную, куда будет записан результат Q(X)
- * @return int 0 в случае успеха, -1 в случае ошибки (выход за диапазон)
+ * @param x РЈРєР°Р·Р°С‚РµР»СЊ РЅР° РїРµСЂРµРјРµРЅРЅСѓСЋ РґР»СЏ Р·Р°РїРёСЃРё РІРІРµРґРµРЅРЅРѕРіРѕ РґР°РІР»РµРЅРёСЏ
+ * @return int 1 РІ СЃР»СѓС‡Р°Рµ СѓСЃРїРµС€РЅРѕРіРѕ РІРІРѕРґР° С‡РёСЃР»Р°, 0 РїСЂРё РѕС€РёР±РєРµ С„РѕСЂРјР°С‚Р°
  */
-int calculate(double x, double base_q0, double* result_q) 
+int read_pressure(double* x);
+
+/**
+ * @brief Р’С‹С‡РёСЃР»СЏРµС‚ РїСЂРµРѕР±СЂР°Р·РѕРІР°РЅРЅРѕРµ РїРѕРєР°Р·Р°РЅРёРµ Q(X) РґР»СЏ РјРѕРЅРёС‚РѕСЂРёРЅРіР°
+ *
+ * @param x Р”Р°РІР»РµРЅРёРµ СЃС‹СЂСЊСЏ (РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ РІ РґРёР°РїР°Р·РѕРЅРµ РѕС‚ 1.0 РґРѕ 12.0 Р±Р°СЂ)
+ * @param base_q0 Р‘Р°Р·РѕРІРѕРµ Р·РЅР°С‡РµРЅРёРµ Q0 (44.39)
+ * @param result_q РЈРєР°Р·Р°С‚РµР»СЊ РЅР° РїРµСЂРµРјРµРЅРЅСѓСЋ, РєСѓРґР° Р±СѓРґРµС‚ Р·Р°РїРёСЃР°РЅ СЂРµР·СѓР»СЊС‚Р°С‚ Q(X)
+ * @return int 0 РІ СЃР»СѓС‡Р°Рµ СѓСЃРїРµС…Р°, -1 РІ СЃР»СѓС‡Р°Рµ РѕС€РёР±РєРё (РІС‹С…РѕРґ Р·Р° РґРёР°РїР°Р·РѕРЅ)
+ */
+int calculate(double x, double base_q0, double* result_q);
+
+/**
+ * @brief РџСЂРѕРІРµСЂСЏРµС‚ РІС‹С…РѕРґ РїРѕРєР°Р·Р°С‚РµР»СЏ Q(X) Р·Р° РєРѕРЅС‚СЂРѕР»СЊРЅС‹Рµ РіСЂР°РЅРёС†С‹ РґРѕРїСѓСЃРєР°
+ *
+ * @param q Р Р°СЃС‡РµС‚РЅРѕРµ Р·РЅР°С‡РµРЅРёРµ РїРѕРєР°Р·Р°С‚РµР»СЏ Q(X)
+ * @param lcl РќРёР¶РЅСЏСЏ РєРѕРЅС‚СЂРѕР»СЊРЅР°СЏ РіСЂР°РЅРёС†Р° (LCL)
+ * @param ucl Р’РµСЂС…РЅСЏСЏ РєРѕРЅС‚СЂРѕР»СЊРЅР°СЏ РіСЂР°РЅРёС†Р° (UCL)
+ * @return int 0 - РІ РЅРѕСЂРјРµ (NORMAL), 1 - РЅРёР¶Рµ LCL (LOW), 2 - РІС‹С€Рµ UCL (HIGH)
+ */
+int check_control(double q, double lcl, double ucl);
+
+int main(void)
 {
-    setlocale(LC_ALL, "RUS");
-    if (x < 1.0 || x > 12.0) 
-    {
-        return -1;
-    }
-
-    if (x <= 4.0) 
-    {
-        *result_q = (x - 4.0) / 2.0 + base_q0;
-    }
-    else if (x > 4.0 && x <= 8.0) 
-    {
-        *result_q = 4.0 * log(x - 6.0 + 2.0) + 40.0;
-    }
-    else 
-    { 
-        *result_q = 3.0 * sqrt(x - 8.0 + 1.0) + 65.0;
-    }
-
-    return 0;
-}
-
-int main() 
-{
-    setlocale(LC_ALL, "RUS");
-    double x_input;
-    double q_output;
-
     const double base_q0 = 44.39;
     const double min_allowed = base_q0 * 0.95;
     const double max_allowed = base_q0 * 1.05;
 
-
-    double sub_sum = 0.0;
+    int i = 1;
+    int status_code = 0;
+    int control_state = 0;
     int sub_count = 0;
     int above_average_count = 0;
 
+    double x_input = 0.0;
+    double q_output = 0.0;
+    double sub_sum = 0.0;
+    double current_average = 0.0;
+    double percentage = 0.0;
 
-    for (int i = 1; i <= N; i++)
+    setlocale(LC_ALL, "RUS");
+
+    printf("РџСЂРѕРіСЂР°РјРјР° РјРѕРЅРёС‚РѕСЂРёРЅРіР° Рё СЃС‚Р°С‚РёСЃС‚РёС‡РµСЃРєРѕРіРѕ РєРѕРЅС‚СЂРѕР»СЏ РґР°РІР»РµРЅРёСЏ СЃС‹СЂСЊСЏ.\n");
+    printf("РќР°Р·РЅР°С‡РµРЅРёРµ: СЂР°СЃС‡РµС‚ РїРѕРєР°Р·Р°С‚РµР»СЏ РєР°С‡РµСЃС‚РІР° Q(X) РїРѕ РІС…РѕРґРЅРѕРјСѓ РґР°РІР»РµРЅРёСЋ X\n");
+    printf("(РѕС‚ 1.0 РґРѕ 12.0 Р±Р°СЂ), РєРѕРЅС‚СЂРѕР»СЊ РґРѕРїСѓСЃРєРѕРІ [%.4f; %.4f] Рё Р°РЅР°Р»РёР·\n", min_allowed, max_allowed);
+
+    while (i <= N)
     {
-        printf("[%d/%d] введите значение давления X (бар): ", i, N);
+        printf("[%d/%d] Р’РІРµРґРёС‚Рµ Р·РЅР°С‡РµРЅРёРµ РґР°РІР»РµРЅРёСЏ X (Р±Р°СЂ): ", i, N);
 
-        if (scanf("%lf", &x_input) != 1) 
+        if (!read_pressure(&x_input))
         {
-            printf("ошибка: требуется числовое значение.\n\n");
-            while (getchar() != '\n');
-            i--;
+            printf("РћС€РёР±РєР°: С‚СЂРµР±СѓРµС‚СЃСЏ С‡РёСЃР»РѕРІРѕРµ Р·РЅР°С‡РµРЅРёРµ.\n\n");
             continue;
         }
 
         q_output = 0.0;
+        status_code = calculate(x_input, base_q0, &q_output);
 
-        int status_code = calculate(x_input, base_q0, &q_output);
-
-        if (status_code == -1) 
+        if (status_code == -1)
         {
-            printf("ошибка : давление %.2f бар выходит за рамки(1-12 бар)!\n\n", x_input);
-            i--;
+            printf("РћС€РёР±РєР° : РґР°РІР»РµРЅРёРµ %.2f Р±Р°СЂ РІС‹С…РѕРґРёС‚ Р·Р° СЂР°РјРєРё(1-12 Р±Р°СЂ)!\n\n", x_input);
             continue;
         }
 
-        if (i >= 11 && i <= 37) 
+        if (i >= 11 && i <= 37)
         {
             sub_count++;
             sub_sum += q_output;
+            current_average = sub_sum / sub_count;
 
-            double current_average = sub_sum / sub_count;
-
-            if (q_output > current_average) 
+            if (q_output > current_average)
             {
                 above_average_count++;
             }
         }
 
-        printf("результат Q(X) = %.4f\n", q_output);
+        control_state = check_control(q_output, min_allowed, max_allowed);
 
-        if (q_output >= min_allowed && q_output <= max_allowed)
+        printf("Р РµР·СѓР»СЊС‚Р°С‚ Q(X) = %.4f\n", q_output);
+
+        if (control_state == 0)
         {
-            printf("статус: в норме\n");
+            printf("РЎС‚Р°С‚СѓСЃ: РІ РЅРѕСЂРјРµ\n");
         }
-        else if (q_output < min_allowed)
+        else if (control_state == 1)
         {
-            printf("статус: отклонение(ниже) \n");
+            printf("РЎС‚Р°С‚СѓСЃ: РѕС‚РєР»РѕРЅРµРЅРёРµ(РЅРёР¶Рµ) \n");
         }
-        else 
+        else
         {
-            printf("статус: отклонение (выше)\n");
+            printf("РЎС‚Р°С‚СѓСЃ: РѕС‚РєР»РѕРЅРµРЅРёРµ (РІС‹С€Рµ)\n");
         }
         printf("\n");
+
+        i++;
     }
 
-    double percentage = 0.0;
-    if (sub_count > 0) 
+    if (sub_count > 0)
     {
         percentage = ((double)above_average_count / sub_count) * 100.0;
     }
 
-    printf("всего проанализировано шагов (с 11 по 37): %d\n", sub_count);
-    printf("итоговое среднее арифметическое диапазона: %.4f\n", sub_count > 0 ? (sub_sum / sub_count) : 0.0);
-    printf("количество значений выше среднего: %d\n", above_average_count);
-    printf("доля этих значений: %.2f%%\n", percentage);
-    
+    printf("Р’СЃРµРіРѕ РїСЂРѕР°РЅР°Р»РёР·РёСЂРѕРІР°РЅРѕ С€Р°РіРѕРІ (СЃ 11 РїРѕ 37): %d\n", sub_count);
+    printf("РС‚РѕРіРѕРІРѕРµ СЃСЂРµРґРЅРµРµ Р°СЂРёС„РјРµС‚РёС‡РµСЃРєРѕРµ РґРёР°РїР°Р·РѕРЅР°: %.4f\n", sub_count > 0 ? (sub_sum / sub_count) : 0.0);
+    printf("РљРѕР»РёС‡РµСЃС‚РІРѕ Р·РЅР°С‡РµРЅРёР№ РІС‹С€Рµ СЃСЂРµРґРЅРµРіРѕ: %d\n", above_average_count);
+    printf("Р”РѕР»СЏ СЌС‚РёС… Р·РЅР°С‡РµРЅРёР№: %.2f%%\n", percentage);
+
     return 0;
 }
+
+int read_pressure(double* x)
+{
+    int c;
+    if (scanf("%lf", x) != 1)
+    {
+        while ((c = getchar()) != '\n' && c != EOF)
+        {
+        }
+        return 0;
+    }
+    return 1;
+}
+
+int calculate(double x, double base_q0, double* result_q)
+{
+    if (x < 1.0 || x > 12.0)
+    {
+        return -1;
+    }
+
+    if (x <= 4.0)
+    {
+        *result_q = (x - 4.0) / 2.0 + base_q0;
+    }
+    else if (x > 4.0 && x <= 8.0)
+    {
+        *result_q = 4.0 * log(x - 4.0) + 40.0;
+    }
+    else
+    {
+        *result_q = 3.0 * sqrt(x - 7.0) + 65.0;
+    }
+
+    return 0;
+}
+
+int check_control(double q, double lcl, double ucl)
+{
+    if (q < lcl)
+    {
+        return 1;
+    }
+    else if (q > ucl)
+    {
+        return 2;
+    }
+    return 0;
+}
+
