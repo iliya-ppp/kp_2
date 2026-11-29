@@ -80,9 +80,10 @@ $$X \rightarrow f(X) \rightarrow Q \rightarrow \text{CONTROL} \rightarrow \text{
 
 **Блок-схема алгоритма:**
 
-<img width="590" height="868" alt="image" src="https://github.com/user-attachments/assets/93651780-4c50-41ab-8dcc-3caca4b3915d" />
+<img width="631" height="912" alt="image" src="https://github.com/user-attachments/assets/462e4bb9-0c55-41cb-854b-76448794edca" />
 
-https://app.diagrams.net/#
+
+https://app.diagrams.net/#G1ROaknExVxG_qJ8EXBQEIW2eoHROHcwYK#%7B%22pageId%22%3A%22eLTCWZmwR2i9mePEfK-R%22%7D
 
 
 
