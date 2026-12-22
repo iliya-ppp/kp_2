@@ -1,6 +1,7 @@
 ﻿#include <math.h>
 #include "calculations.h"
 
+/** @brief Вычисляет Q(X) по кусочно-заданной функции */
 int calculate(double x, double* result_q)
 {
     /* такая форма условия отсекает и значение nan */
@@ -25,6 +26,7 @@ int calculate(double x, double* result_q)
     return 0;
 }
 
+/** @brief Определяет статус значения по границам LCL и UCL */
 const char* get_state(double q)
 {
     if (q < LCL)
@@ -36,41 +38,4 @@ const char* get_state(double q)
         return "HIGH (выше UCL)";
     }
     return "NORMAL";
-}
-
-void stats_add(Stats* stats, int index, double q)
-{
-    if (index >= WINDOW_FIRST && index <= WINDOW_LAST)
-    {
-        stats->values[stats->count] = q;
-        stats->count++;
-    }
-}
-
-int stats_result(const Stats* stats, double* average, int* above)
-{
-    double sum = 0.0;
-    int i;
-
-    if (stats->count == 0)
-    {
-        return -1;
-    }
-
-    for (i = 0; i < stats->count; i++)
-    {
-        sum += stats->values[i];
-    }
-    *average = sum / stats->count;
-
-    *above = 0;
-    for (i = 0; i < stats->count; i++)
-    {
-        if (stats->values[i] > *average)
-        {
-            (*above)++;
-        }
-    }
-
-    return 0;
 }

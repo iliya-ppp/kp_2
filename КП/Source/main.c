@@ -4,14 +4,19 @@
 #include "calculations.h"
 #include "modes.h"
 
+/** @brief Выводит главное меню */
 static void print_menu(void);
 
+/** @brief Точка входа: цикл главного меню */
 int main(void)
 {
     setlocale(LC_ALL, "RUS");
     setlocale(LC_NUMERIC, "C");
 
     int choice = -1;
+    Dataset data;
+
+    data_clear(&data);
 
 
     printf("=================================================================\n");
@@ -26,7 +31,7 @@ int main(void)
         if (scanf("%d", &choice) != 1)
         {
             clear_stdin();
-            printf("Ошибка: введите номер пункта меню (0, 1 или 2).\n\n");
+            printf("Ошибка: введите номер пункта меню (0, 1, 2 или 3).\n\n");
             choice = -1;
             continue;
         }
@@ -35,10 +40,13 @@ int main(void)
         switch (choice)
         {
         case 1:
-            run_keyboard_mode();
+            run_keyboard_mode(&data);
             break;
         case 2:
-            run_file_mode();
+            run_file_mode(&data);
+            break;
+        case 3:
+            print_statistics(stdout, &data);
             break;
         case 0:
             printf("Завершение работы программы.\n");
@@ -52,11 +60,13 @@ int main(void)
     return 0;
 }
 
+/** @brief Печатает пункты меню */
 static void print_menu(void)
 {
     printf("=== МЕНЮ ИНТЕРФЕЙСА ===\n");
     printf("1. Ввод значений давления с клавиатуры\n");
     printf("2. Чтение значений давления из файла\n");
+    printf("3. Статистика по накопленным данным\n");
     printf("0. Выход\n");
     printf("Выберите режим работы: ");
 }

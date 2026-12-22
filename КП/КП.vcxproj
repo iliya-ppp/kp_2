@@ -127,11 +127,13 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Source\statistics.c" />
     <ClCompile Include="Source\main.c" />
     <ClCompile Include="Source\calculations.c" />
     <ClCompile Include="Source\modes.c" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Headers\statistics.h" />
     <ClInclude Include="Headers\calculations.h" />
     <ClInclude Include="Headers\modes.h" />
   </ItemGroup>

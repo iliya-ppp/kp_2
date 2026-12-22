@@ -3,19 +3,33 @@
 #include "calculations.h"
 #include "modes.h"
 
+/** @brief Считывает число. Возвращает 1 при успехе, 0 при ошибке формата */
 static int read_pressure(double* x);
 
-void run_keyboard_mode(void)
+/** @brief Печатает среднее и число значений выше него или сообщение о пустом окне */
+void print_statistics(FILE* out, const Dataset* data)
+{
+    double average = 0.0;
+
+    if (stats_average(data, &average) != 0)
+    {
+        fprintf(out, "Статистика Q[11..37]: в окне нет данных.\n\n");
+        return;
+    }
+    fprintf(out, "Анализ Q[11..37] (замеров: %d): среднее = %.4f, выше среднего: %d (%.2f%%)\n\n",
+        stats_count(data), average, stats_above_average(data), stats_above_percent(data));
+}
+
+/** @brief Ручной ввод замеров с накоплением Q[] */
+void run_keyboard_mode(Dataset* data)
 {
     int i = 1;
-    int above = 0;
-    Stats stats = { {0.0}, 0 };
 
     double x_input = 0.0;
     double q_output = 0.0;
-    double average = 0.0;
     const char* state = "";
 
+    data_clear(data);
     printf("\n--- Ручной ввод данных (максимум %d замеров, введите 0 для досрочного завершения) ---\n", N);
     while (i <= N)
     {
@@ -39,21 +53,18 @@ void run_keyboard_mode(void)
             continue;
         }
 
-        stats_add(&stats, i, q_output);
+        data_add(data, i, q_output);
         state = get_state(q_output);
 
         printf("Q(%.2f) = %.4f | Статус: %s\n\n", x_input, q_output, state);
         i++;
     }
 
-    if (stats_result(&stats, &average, &above) == 0)
-    {
-        printf("Анализ Q[11..37] (замеров: %d): среднее = %.4f | Выше среднего: %d (%.2f%%)\n\n",
-            stats.count, average, above, 100.0 * above / stats.count);
-    }
+    print_statistics(stdout, data);
 }
 
-void run_file_mode(void)
+/** @brief Потоковая обработка замеров из файла с накоплением Q[] */
+void run_file_mode(Dataset* data)
 {
     char input_filename[256];
     int save_report = 0;
@@ -63,12 +74,9 @@ void run_file_mode(void)
     int i = 1;
     int valid_records = 0;
     int scan_res = 0;
-    int above = 0;
-    Stats stats = { {0.0}, 0 };
 
     double x_input = 0.0;
     double q_output = 0.0;
-    double average = 0.0;
     const char* state = "";
 
     printf("Введите имя файла с данными (например, data.txt): ");
@@ -105,6 +113,7 @@ void run_file_mode(void)
         }
     }
 
+    data_clear(data);
     printf("\n--- Потоковая обработка файла '%s' ---\n", input_filename);
 
     while (i <= N)
@@ -141,7 +150,7 @@ void run_file_mode(void)
 
         valid_records++;
 
-        stats_add(&stats, i, q_output);
+        data_add(data, i, q_output);
         state = get_state(q_output);
 
         printf("[%d] X = %.2f | Q(X) = %.4f | Статус: %s\n", i, x_input, q_output, state);
@@ -164,19 +173,10 @@ void run_file_mode(void)
     else
     {
         printf("\nКраткая сводка: корректных замеров — %d.\n", valid_records);
-        if (stats_result(&stats, &average, &above) == 0)
+        print_statistics(stdout, data);
+        if (out_file != NULL)
         {
-            printf("Анализ Q[11..37] (замеров: %d): среднее = %.4f, выше среднего: %d (%.2f%%)\n",
-                stats.count, average, above, 100.0 * above / stats.count);
-            if (out_file != NULL)
-            {
-                fprintf(out_file, "Анализ Q[11..37] (замеров: %d): среднее = %.4f, выше среднего: %d (%.2f%%)\n",
-                    stats.count, average, above, 100.0 * above / stats.count);
-            }
-        }
-        else
-        {
-            printf("Анализ Q[11..37]: в окне нет корректных замеров.\n");
+            print_statistics(out_file, data);
         }
     }
 
@@ -200,6 +200,7 @@ void run_file_mode(void)
     printf("--- Обработка файла завершена ---\n\n");
 }
 
+/** @brief Пропускает остаток строки во входном потоке */
 void clear_stdin(void)
 {
     int c;
@@ -208,6 +209,7 @@ void clear_stdin(void)
     }
 }
 
+/** @brief Читает давление и очищает остаток строки */
 static int read_pressure(double* x)
 {
     if (scanf("%lf", x) != 1)
