@@ -66,7 +66,7 @@ void process_stream(FILE* in, FILE* report, const Settings* settings, int intera
             clear_stdin();
             break;
         }
-        else if (calculate(x, settings->q0, &q) != 0)
+        else if (calculate(x, &q) != 0)
         {
             printf("[%ld] X = %.2f: вне диапазона [1.0; 12.0]\n", number, x);
             if (report != NULL)

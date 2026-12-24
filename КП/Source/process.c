@@ -1,16 +1,20 @@
 ﻿#include <math.h>
 #include "process.h"
 
-int calculate(double x, double q0, double* q)
+int calculate(double x, double* q)
 {
     if (!(x >= X_MIN && x <= X_MAX))
     {
         return -1;
     }
 
-    if (x <= 4.0)
+    if (x < 4.0)
     {
-        *q = (x - 4.0) / 2.0 + q0;
+        *q = (x - 4.0) / 2.0 + 20.0;
+    }
+    else if (x == 4.0)
+    {
+        *q = Q_AT_4;    /* ln(0) не определён */
     }
     else if (x <= 8.0)
     {
