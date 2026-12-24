@@ -6,18 +6,19 @@
 
 #define NAME_SIZE 256
 
+/** @brief Результат чтения одной записи */
+typedef enum { RECORD_OK, RECORD_BAD, RECORD_END } RecordStatus;
+
 /** @brief Пропускает остаток строки стандартного ввода */
 void clear_stdin(void);
 /** @brief Изменяет настройки по запросу пользователя */
 void edit_settings(Settings* settings);
-/** @brief Открывает источник данных; имя "-" означает stdin. NULL при ошибке */
-FILE* open_input(const char* name);
-/** @brief Обрабатывает поток по одной записи до конца.
- *  interactive = 1: ручной ввод, 0 завершает работу. report может быть NULL */
-void process_stream(FILE* in, FILE* report, const Settings* settings, int interactive);
-/** @brief Запрашивает имена файлов и обрабатывает выбранный источник */
+/** @brief Читает одну строку с числом из потока */
+RecordStatus read_record(FILE* in, double* x);
+/** @brief Обрабатывает записи по одной до конца потока.
+ *  interactive = 1: ручной ввод с подсказками, 0 завершает работу */
+void process_stream(FILE* in, const Settings* settings, int interactive);
+/** @brief Открывает файл, обрабатывает его и закрывает */
 void run_file_mode(const Settings* settings);
-/** @brief Закрывает файл; stdin и NULL не трогает */
-void close_file(FILE* file);
 
 #endif
