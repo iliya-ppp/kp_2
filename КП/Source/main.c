@@ -1,72 +1,63 @@
-﻿#define _CRT_SECURE_NO_WARNINGS
+﻿#define _CRT_SECURE_NO_WARNINGS   /* разрешает scanf в Visual Studio */
 #include <locale.h>
 #include <stdio.h>
-#include "calculations.h"
-#include "modes.h"
+#include "input.h"
 
-/** @brief Выводит главное меню */
-static void print_menu(void);
-
-/** @brief Точка входа: цикл главного меню */
-int main(void)
+/** @brief Точка входа. Необязательный аргумент: имя файла или "-" */
+int main(int argc, char* argv[])
 {
-    setlocale(LC_ALL, "RUS");
-    setlocale(LC_NUMERIC, "C");
-
+    Settings settings = { 44.39, 5.0, 0 };
     int choice = -1;
-    Dataset data;
+    int result = 0;
+    FILE* in = NULL;
 
-    data_clear(&data);
+    setlocale(LC_ALL, "RUS");       /* русский текст в консоли */
+    setlocale(LC_NUMERIC, "C");     /* точка в дробных числах */
 
-
-    printf("=================================================================\n");
-    printf("Программа мониторинга и статистического контроля давления сырья.\n");
-    printf("Вариант 26: расчет Q(X) при X в [1.0; 12.0] бар, контроль\n");
-    printf("допусков [%.4f; %.4f] и анализ подвыборки Q[11..37].\n", LCL, UCL);
-    printf("=================================================================\n\n");
-
-    do
+    if (argc > 1)
     {
-        print_menu();
-        if (scanf("%d", &choice) != 1)
+        in = open_input(argv[1]);
+        if (in == NULL)
         {
-            clear_stdin();
-            printf("Ошибка: введите номер пункта меню (0, 1, 2 или 3).\n\n");
-            choice = -1;
-            continue;
+            printf("Ошибка: не удалось открыть файл '%s'.\n", argv[1]);
+            return 1;
+        }
+        process_stream(in, NULL, &settings, 0);
+        close_file(in);
+        return 0;
+    }
+
+    printf("Мониторинг давления сырья\n");
+    while (choice != 0)
+    {
+        printf("\n1. Ввод с клавиатуры\n2. Чтение из файла\n3. Настройки\n0. Выход\nВыбор: ");
+        result = scanf("%d", &choice);
+        if (result == EOF)
+        {
+            break;
         }
         clear_stdin();
+        if (result != 1)
+        {
+            choice = -1;
+        }
 
         switch (choice)
         {
         case 1:
-            run_keyboard_mode(&data);
+            process_stream(stdin, NULL, &settings, 1);
             break;
         case 2:
-            run_file_mode(&data);
+            run_file_mode(&settings);
             break;
         case 3:
-            print_statistics(stdout, &data);
+            edit_settings(&settings);
             break;
         case 0:
-            printf("Завершение работы программы.\n");
             break;
         default:
-            printf("Неизвестный пункт меню. Повторите выбор.\n\n");
-            break;
+            printf("Введите 0, 1, 2 или 3.\n");
         }
-    } while (choice != 0);
-
+    }
     return 0;
-}
-
-/** @brief Печатает пункты меню */
-static void print_menu(void)
-{
-    printf("=== МЕНЮ ИНТЕРФЕЙСА ===\n");
-    printf("1. Ввод значений давления с клавиатуры\n");
-    printf("2. Чтение значений давления из файла\n");
-    printf("3. Статистика по накопленным данным\n");
-    printf("0. Выход\n");
-    printf("Выберите режим работы: ");
 }
