@@ -1,4 +1,4 @@
-﻿#define _CRT_SECURE_NO_WARNINGS   /* разрешает scanf и fopen в Visual Studio */
+﻿#define _CRT_SECURE_NO_WARNINGS  
 #include <stdio.h>
 #include "input.h"
 
@@ -6,18 +6,21 @@ RecordStatus read_record(FILE* in, double* x)
 {
     char symbol;
     RecordStatus status = RECORD_OK;
-    int result = fscanf(in, "%lf", x);
 
-    if (result == EOF)
+    do
     {
-        return RECORD_END;
-    }
-    if (result != 1)
+        if (fscanf(in, "%c", &symbol) != 1)
+        {
+            return RECORD_END;
+        }
+    } while (symbol == ' ' || symbol == '\t' || symbol == '\r' || symbol == '\n');
+    ungetc(symbol, in);   
+
+    if (fscanf(in, "%lf", x) != 1)
     {
         status = RECORD_BAD;
     }
 
-    /* дочитываем строку: после числа допустимы только пробелы */
     while (fscanf(in, "%c", &symbol) == 1 && symbol != '\n')
     {
         if (symbol != ' ' && symbol != '\t' && symbol != '\r')
@@ -28,7 +31,6 @@ RecordStatus read_record(FILE* in, double* x)
     return status;
 }
 
-/** @brief Вычисляет Q, выводит результат. Возвращает 1, если есть отклонение */
 static int show_result(long number, double x, double q, const Settings* settings)
 {
     ProcessState state = get_state(q, settings);
@@ -41,7 +43,6 @@ static int show_result(long number, double x, double q, const Settings* settings
     return state != STATE_NORMAL;
 }
 
-/** @brief Выводит итоги обработки */
 static void print_summary(long total, long valid, long alarms)
 {
     if (total == 0)
